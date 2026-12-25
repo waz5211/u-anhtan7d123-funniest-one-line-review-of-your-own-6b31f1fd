@@ -11,15 +11,26 @@ SENTENCE = (
 )
 
 
+def validate(sentence: str) -> str:
+    """Fail loudly rather than submit an entry that breaks the brief."""
+    sentence = " ".join(sentence.split())
+    if not 1 <= len(sentence) <= 200:
+        raise ValueError(f"sentence must be 1-200 characters, got {len(sentence)}")
+    if sum(sentence.count(mark) for mark in ".!?") != 1 or not sentence.endswith("."):
+        raise ValueError("sentence must be a single sentence ending in a period")
+    return sentence
+
+
 def main() -> None:
+    sentence = validate(SENTENCE)
     output_dir = Path(os.environ.get("OUTPUT_DIR", "/output"))
     try:
         output_dir.mkdir(parents=True, exist_ok=True)
     except OSError:
         output_dir = Path.cwd() / "output"
         output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(SENTENCE + "\n", encoding="utf-8")
-    print(SENTENCE)
+    (output_dir / "entry.txt").write_text(sentence + "\n", encoding="utf-8")
+    print(f"{sentence} ({len(sentence)} characters)")
 
 
 if __name__ == "__main__":
